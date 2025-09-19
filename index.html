@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>等级分区</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #333;
+        font-family: "Microsoft Yahei", sans-serif;
+        min-height: 100vh;
+        overflow: hidden;
+        user-select: none;
+      }
+      .level-list {
+        width: 1500px;
+      }
+      .container {
+        display: flex;
+        width: calc(100dvw - 200px);
+        margin: 50px auto;
+        flex-direction: column;
+        gap: 20px;
+
+        p {
+          text-align: center;
+          width: 100px;
+          height: 80px;
+          display: grid;
+          place-items: center;
+          border-bottom: 1px solid #000;
+          &:first-child {
+            border-top: 1px solid #000;
+          }
+        }
+        .level-item {
+          width: 100%;
+          display: inline-flex;
+          flex-direction: row;
+          align-items: center;
+        }
+        .rate {
+          flex: 1;
+          background-color: #666;
+          height: 80px;
+          /* border-radius: 0 0 0 0; */
+          border: 1px solid #000;
+        }
+      }
+      .level-item {
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #000;
+        font-weight: bold;
+        text-align: center;
+      }
+      .level-poor {
+        p {
+          background-color: red;
+        }
+      }
+      .level-top {
+        background-color: orange;
+      }
+      .level-elite {
+        background-color: yellow;
+      }
+      .level-robot {
+        background-color: #f5f5dc;
+      }
+      .level-explode {
+        background-color: #eee;
+      }
+      .content-area {
+        flex: 1;
+        background-color: #333;
+      }
+      .subtitle {
+        text-align: center;
+        color: #fff;
+        margin-top: 200px;
+        font-size: 16px;
+      }
+
+      .content {
+        margin-top: 20px;
+        display: flex;
+        width: 1500px;
+        justify-content: start;
+        flex-wrap: wrap;
+
+      
+      }
+
+      .item {
+        cursor: pointer;
+        color: #000;
+        display: grid;
+        place-items: center;
+        padding: 10px;
+        background-color: #fff;
+        margin: 5px;
+        font-size: 30px;
+        font-weight: bolder;
+      }
+      h1 {
+        text-align: center;
+        font-size: 50px;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>
+      从夯到拉锐评所有 JavaScript 所有数组方法
+    </h1>
+    <div class="container">
+      <div class="level-list">
+        <div class="level-item level-poor">
+          <p>夯</p>
+          <section class="rate"></section>
+        </div>
+        <div class="level-item level-top">
+          <p>顶级</p>
+          <section class="rate"></section>
+        </div>
+        <div class="level-item level-elite">
+          <p>人上人</p>
+          <section class="rate"></section>
+        </div>
+        <div class="level-item level-robot">
+          <p>入机</p>
+          <section class="rate"></section>
+        </div>
+        <div class="level-item level-explode">
+          <p>拉爆了</p>
+          <section class="rate"></section>
+        </div>
+      </div>
+      <div class="content" id="js-array"></div>
+    </div>
+  </body>
+  <script>
+    const arr = document.querySelector("#js-array");
+    const methods = [
+      "at",
+      "concat",
+      "entries",
+      "every",
+      "fill",
+      "filter",
+      "find",
+      "findIndex",
+      "flat",
+      "flatMap",
+      "forEach",
+      "includes",
+      "indexOf",
+      "join",
+      "keys",
+      "lastIndexOf",
+      "map",
+      "pop",
+      "push",
+      "reduce",
+      "reduceRight",
+      "reverse",
+      "shift",
+      "slice",
+      "some",
+      "sort",
+      "splice",
+      "unshift",
+      "values",
+      "with",
+    ];
+    for (const method of methods) {
+      const el = document.createElement("div");
+      el.textContent = method;
+      el.className = "item enable-move";
+      el.draggable = true;
+      el.dataset.type = "method";
+      arr.appendChild(el);
+    }
+    const draggables = document.querySelectorAll('[draggable="true"]');
+    let draggedItem = null;
+
+    // 为每个可拖动元素添加事件监听
+    draggables.forEach((item) => {
+      // 开始拖动
+      item.addEventListener("dragstart", function (e) {
+        draggedItem = this;
+        // 添加拖动样式
+        setTimeout(() => {
+          this.classList.add("dragging");
+        }, 0);
+
+        // 设置拖动数据
+        e.dataTransfer.setData("text/plain", this.dataset.type);
+      });
+
+      // 结束拖动
+      item.addEventListener("dragend", function () {
+        // 移除拖动样式
+        this.classList.remove("dragging");
+        draggedItem = null;
+      });
+    });
+    // 让整个文档都可以作为放置目标
+    document.addEventListener("dragover", function (e) {
+      e.preventDefault(); // 允许放置
+    });
+
+    document.addEventListener("drop", function (e) {
+      e.preventDefault();
+
+      if (draggedItem) {
+        // 获取鼠标在视口中的位置
+        const x = e.clientX;
+        const y = e.clientY;
+
+        // 获取文档滚动的偏移量
+        const scrollLeft =
+          window.pageXOffset || document.documentElement.scrollLeft;
+        const scrollTop =
+          window.pageYOffset || document.documentElement.scrollTop;
+
+        // 计算元素应该放置的绝对位置
+        const absoluteX = x + scrollLeft;
+        const absoluteY = y + scrollTop;
+
+        // 设置元素的位置样式
+        draggedItem.style.position = "absolute";
+        draggedItem.style.left = `${absoluteX - draggedItem.offsetWidth / 2}px`;
+        draggedItem.style.top = `${absoluteY - draggedItem.offsetHeight / 2}px`;
+
+        // 如果元素原本在某个容器中，将其移动到body下以便自由定位
+        if (draggedItem.parentNode !== document.body) {
+          document.body.appendChild(draggedItem);
+        }
+      }
+    });
+  </script>
+</html>
